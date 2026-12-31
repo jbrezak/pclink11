@@ -3,14 +3,14 @@
 
 #ifdef _MSC_VER
 #define _CRT_SECURE_NO_WARNINGS
-#include <Windows.h>
+#include <windows.h>
 #else
 #include <sys/types.h>
 #include <dirent.h>
 #include <unistd.h>
 #endif
 
-#include <cstdio>
+#include <stdio.h>
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -71,7 +71,7 @@ string findfile_bymask(const string& dirname, const string& mask)
 {
     DIR* dirp = opendir(dirname.c_str());
     struct dirent * dp;
-    while ((dp = readdir(dirp)) != nullptr)
+    while ((dp = readdir(dirp)) != NULL)
     {
         if (dp->d_type & DT_DIR)
             continue;
@@ -122,13 +122,11 @@ void remove_test_artifacts(const TestDescriptor & test)
 {
     string testdirpath = string(TESTS_SUB_DIR) + test.directory;
 
-    // Remove *-my.log *-my.SAV *-my.LDA *-my.MAP *-my.STB
+    // Remove *-my.log *-my.SAV *-my.MAP *-my.STB
     string filenamelogmy = findfile_bymask(testdirpath, "-my.log");
     remove_file(testdirpath, filenamelogmy);
     string filenamesavmy = findfile_bymask(testdirpath, "-my.SAV");
     remove_file(testdirpath, filenamesavmy);
-    string filenameldamy = findfile_bymask(testdirpath, "-my.LDA");
-    remove_file(testdirpath, filenameldamy);
     string filenamemapmy = findfile_bymask(testdirpath, "-my.MAP");
     remove_file(testdirpath, filenamemapmy);
     string filenamestbmy = findfile_bymask(testdirpath, "-my.STB");
@@ -207,7 +205,6 @@ void process_test(const TestDescriptor & test)
     // Prepare command line
     string pclink11path = PCLINK11_PATH;
     string commandline = string(test.commandline);
-    commandline += " -VERBOSITY:255";  // Set verbosity level to maximum
     string outfilename = string(test.name) + "-my.log";
 
     // Make sure we have some .OBJ files in the test folder
@@ -228,8 +225,6 @@ void process_test(const TestDescriptor & test)
     rename_file(testdirpath, filenamesys, string(test.name) + "-my.SAV");
     string filenamerel = findfile_bymask(testdirpath, string(test.name) + ".REL");
     rename_file(testdirpath, filenamerel, string(test.name) + "-my.SAV");
-    string filenamelda = findfile_bymask(testdirpath, string(test.name) + ".LDA");
-    rename_file(testdirpath, filenamelda, string(test.name) + "-my.LDA");
     string filenamemap = findfile_bymask(testdirpath, string(test.name) + ".MAP");
     rename_file(testdirpath, filenamemap, string(test.name) + "-my.MAP");
     string filenamestb = findfile_bymask(testdirpath, string(test.name) + ".STB");

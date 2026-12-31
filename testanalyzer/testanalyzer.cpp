@@ -4,7 +4,7 @@
 #define _CRT_SECURE_NO_WARNINGS
 
 #ifdef _MSC_VER
-#include <Windows.h>
+#include <windows.h>
 #else
 #include <sys/types.h>
 #include <dirent.h>
@@ -12,7 +12,7 @@
 #include <string.h>
 #endif
 
-#include <cstdio>
+#include <stdio.h>
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -78,7 +78,7 @@ void list_directory_subdirs(const string& dirname, stringvec& v)
 {
     DIR* dirp = opendir(dirname.c_str());
     struct dirent * dp;
-    while ((dp = readdir(dirp)) != nullptr)
+    while ((dp = readdir(dirp)) != NULL)
     {
         if ((dp->d_type & DT_DIR) == 0 || dp->d_name[0] == '.')
             continue;
@@ -118,7 +118,7 @@ string findfile_bymask(const string& dirname, const string& mask)
 {
     DIR* dirp = opendir(dirname.c_str());
     struct dirent * dp;
-    while ((dp = readdir(dirp)) != nullptr)
+    while ((dp = readdir(dirp)) != NULL)
     {
         if (dp->d_type & DT_DIR)
             continue;
@@ -178,7 +178,7 @@ bool process_mylog(string mylogfilepath, stringvec& problems)
     problems.erase(unique(problems.begin(), problems.end()), problems.end());
 
     if (!g_verbose && warningcount > 0)
-        problems.push_back("Has " + std::to_string(warningcount) + " WARNINGS.");
+        problems.push_back("Has " + std::to_string(warningcount) + " WARNINGs.");
     if (!haserrors && !hassuccess)
         problems.push_back("Has no SUCCESS line.");
 
@@ -343,11 +343,6 @@ void showdiff_binary_files(string& filepath11, string& filepathmy, const string&
                     std::cout << buf;
                 }
                 SetTextAttribute(TEXTATTRIBUTES_NORMAL);
-                if (chunksize < 16)  // fill the gap
-                {
-                    for (int i = chunksize; i < 16; i++)
-                        std::cout << "   ";
-                }
                 std::cout << " ";
                 for (int i = 0; i < chunksize; i++)
                 {
@@ -357,11 +352,6 @@ void showdiff_binary_files(string& filepath11, string& filepathmy, const string&
                     std::cout << buf;
                 }
                 SetTextAttribute(TEXTATTRIBUTES_NORMAL);
-                if (chunksize < 16)  // fill the gap
-                {
-                    for (int i = chunksize; i < 16; i++)
-                        std::cout << "   ";
-                }
                 std::cout << "  my." << filekind << std::endl;
 
                 chunkshown++;
@@ -382,15 +372,12 @@ void showdiff_binary_files(string& filepath11, string& filepathmy, const string&
 
 void process_test(string& stestdirname)
 {
-    bool islda = stestdirname.size() > 4 && stestdirname.compare(stestdirname.size() - 4, 4, "-LDA") == 0;
-    string exefileext = islda ? "LDA" : "SAV";
-
     string stestdirpath = TESTS_SUB_DIR + stestdirname;
     string filenamelogmy = findfile_bymask(stestdirpath, "-my.log");
     string filenamemap11 = findfile_bymask(stestdirpath, "-11.MAP");
     string filenamemapmy = findfile_bymask(stestdirpath, "-my.MAP");
-    string filenamesav11 = findfile_bymask(stestdirpath, islda ? "-11.LDA" : "-11.SAV");
-    string filenamesavmy = findfile_bymask(stestdirpath, islda ? "-my.LDA" : "-my.SAV");
+    string filenamesav11 = findfile_bymask(stestdirpath, "-11.SAV");
+    string filenamesavmy = findfile_bymask(stestdirpath, "-my.SAV");
     string filenamestb11 = findfile_bymask(stestdirpath, "-11.STB");
     string filenamestbmy = findfile_bymask(stestdirpath, "-my.STB");
 
@@ -412,9 +399,9 @@ void process_test(string& stestdirname)
     if (!nomap && filenamemapmy.empty())
         filesnotfound.push_back("*-my.MAP");
     if (filenamesav11.empty())
-        filesnotfound.push_back(islda ? "*-11.LDA" : "*-11.SAV");
+        filesnotfound.push_back("*-11.SAV");
     if (filenamesavmy.empty())
-        filesnotfound.push_back(islda ? "*-my.LDA" : "*-my.SAV");
+        filesnotfound.push_back("*-my.SAV");
     if (!nostb && filenamestb11.empty())
         filesnotfound.push_back("*-11.STB");
     if (!nostb && filenamestbmy.empty())
@@ -430,7 +417,7 @@ void process_test(string& stestdirname)
     string filepathsavmy = stestdirpath + PATH_SEPARATOR + filenamesavmy;
     if (!filenamesav11.empty() && !filenamesavmy.empty())
     {
-        ressavs = countdiff_binary_files(filepathsav11, filepathsavmy, exefileext, fileproblems);
+        ressavs = countdiff_binary_files(filepathsav11, filepathsavmy, "SAV", fileproblems);
     }
     string filepathstb11 = stestdirpath + PATH_SEPARATOR + filenamestb11;
     string filepathstbmy = stestdirpath + PATH_SEPARATOR + filenamestbmy;
@@ -477,7 +464,7 @@ void process_test(string& stestdirname)
     if (g_verbose)
     {
         if (!ressavs)
-            showdiff_binary_files(filepathsav11, filepathsavmy, exefileext, g_maxchunkstoshow);
+            showdiff_binary_files(filepathsav11, filepathsavmy, "SAV", g_maxchunkstoshow);
         if (!resstbs)
             showdiff_binary_files(filepathstb11, filepathstbmy, "STB", g_maxchunkstoshow);
     }
